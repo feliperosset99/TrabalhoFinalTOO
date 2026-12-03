@@ -231,7 +231,7 @@ Principal aprendizado: A utilização de uma ferramenta se torna fácil quando s
 
 ## 9. Declaração de Uso de IA
 
-Ferramenta e modelo: Claude Code, modelo Claude Opus 5.5.
-Partes em que foi usada: estruturação das classes, implementação do código (classes, padrões Factory), escrita do README e algumas funções do código.
+Ferramenta e modelo: Claude 
+Partes em que foi usada: estruturação das classes, implementação do código (padrões Factory, Stage e Strategy), escrita do README e algumas funções do código.
 
 Aprendizado com o uso: É necessário uma supervisão sobre o projeto com a utilização da IA. É importante saber exatamente o que pretende fazer, para não criar complexidade desnecessária. Também, ao utilizar IA, a estrutura base e o corpo do projeto devem ser muito bem definidos pelo desenvolvedor.
