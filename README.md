@@ -38,119 +38,9 @@ oficina_mecanica/
 └── README.md
 ```
 
-## 3. Diagrama de classes (UML)
 
-```mermaid
-classDiagram
-    class Pessoa {
-        <<abstract>>
-        -nome: str
-        -cpf: str
-        +papel()* str
-        +resumo() str
-    }
-    class Cliente {
-        -veiculos: list
-        +adicionar_veiculo(veiculo)
-    }
-    class Funcionario {
-        <<abstract>>
-        -salario: float
-        +calcular_comissao(valor) float
-    }
-    class Mecanico {
-        +especialidade: str
-        +calcular_comissao(valor) float
-    }
-    Pessoa <|-- Cliente
-    Pessoa <|-- Funcionario
-    Funcionario <|-- Mecanico
 
-    class Veiculo {
-        <<abstract>>
-        -placa: str
-        -ano: int
-        +modelo: str
-        +tipo()* str
-        +fator_complexidade()* float
-        +descrever() str
-    }
-    class Carro { +portas: int }
-    class Moto { +cilindradas: int }
-    class Caminhonete { +capacidade_kg: int }
-    Veiculo <|-- Carro
-    Veiculo <|-- Moto
-    Carro <|-- Caminhonete
-
-    class Servico {
-        +descricao: str
-        -valor: float
-    }
-    class OrdemServico {
-        -numero: int
-        -estado: EstadoOrdem
-        -orcamento: Orcamento
-        +adicionar_servico(descricao, valor)
-        +iniciar_reparo()
-        +aguardar_peca()
-        +retomar_reparo()
-        +finalizar()
-        +cancelar()
-        +valor_total() float
-    }
-    class Oficina {
-        +abrir_ordem(veiculo, mecanico)
-        +sortear_mecanico() Mecanico
-        +sortear_conserto() tuple
-        +buscar_ordem(numero) OrdemServico
-        +buscar_veiculos(criterio)
-        +faturamento() float
-    }
-
-    class EstadoOrdem {
-        <<abstract>>
-        +situacao()* SituacaoOrdem
-    }
-    class EstadoAberta
-    class EstadoEmReparo
-    class EstadoAguardandoPeca
-    class EstadoFinalizada
-    class EstadoCancelada
-    EstadoOrdem <|-- EstadoAberta
-    EstadoOrdem <|-- EstadoEmReparo
-    EstadoOrdem <|-- EstadoAguardandoPeca
-    EstadoOrdem <|-- EstadoFinalizada
-    EstadoOrdem <|-- EstadoCancelada
-
-    class Orcamento {
-        <<abstract>>
-        +nome()* str
-        +calcular(subtotal, veiculo)* float
-    }
-    class OrcamentoPadrao
-    class OrcamentoPromocional
-    class OrcamentoUrgente
-    Orcamento <|-- OrcamentoPadrao
-    Orcamento <|-- OrcamentoPromocional
-    Orcamento <|-- OrcamentoUrgente
-
-    class FabricaDeVeiculos {
-        +criar(tipo, placa, modelo, ano, detalhe) Veiculo
-    }
-
-    OrdemServico "1" *-- "0..*" Servico : composição
-    OrdemServico o-- Veiculo : agregação
-    OrdemServico o-- Mecanico : agregação
-    OrdemServico --> EstadoOrdem : estado atual
-    OrdemServico --> Orcamento : forma de orçamento
-    Cliente o-- Veiculo : agregação
-    Oficina o-- Cliente
-    Oficina o-- Mecanico
-    Oficina o-- OrdemServico
-    FabricaDeVeiculos ..> Veiculo : cria
-```
-
-## 4. Classes
+## 3. Classes
 
 | Classe | Descrição |
 |---|---|
@@ -168,7 +58,7 @@ classDiagram
 | `Oficina` | Reúne clientes, mecânicos e ordens; sorteia mecânico e conserto; faz buscas e relatórios. |
 | `SituacaoOrdem`, `TipoVeiculo` | Enums para valores fixos. |
 
-## 5. Pilares da POO
+## 4. Pilares da POO
 
 **Abstração:** `Pessoa`, `Funcionario`, `Veiculo`, `EstadoOrdem` e `Orcamento` são classes abstratas
 (`ABC` + `@abstractmethod`). Definem o contrato e não podem virar objeto. `Veiculo` também guarda só o que importa
@@ -189,7 +79,7 @@ As listas internas são devolvidas como `tuple`, então ninguém as altera por f
 
 **Relacionamentos:** *composição* (`OrdemServico` cria os `Servico` dentro de si) e *agregação* (veículo, mecânico e cliente são criados fora e passados para dentro).
 
-## 6. Padrões de projeto
+## 5. Padrões de projeto
 
 ### State (visto em aula)
 A ordem de serviço muda de comportamento conforme o estado. Em vez de `if situacao == ...` espalhados, cada estado é uma classe
@@ -215,7 +105,7 @@ O cálculo do orçamento varia conforme a situação. Cada regra é uma classe (
 `OrcamentoUrgente` com acréscimo de 25%), e a ordem pode trocar de forma de orçamento em tempo de execução:
 `ordem.orcamento = OrcamentoUrgente()`. No atendimento é usado o orçamento padrão.
 
-## 7. Como executar
+## 6. Como executar
 
 Requer **Python 3.8+**. Não há dependências externas (apenas `random` e `time`, que já vêm com o Python).
 
@@ -276,7 +166,7 @@ Digite o número da sua ordem: 1
 Obrigado pela preferência!
 ```
 
-## 8. Funcionalidades
+## 7. Funcionalidades
 
 - Atendimento interativo: o cliente informa nome, carro, placa, ano e CPF, com validação e nova tentativa em caso de erro (não são aceitos carros anteriores a 1940)
 - Criação do veículo por tipo (Factory)
@@ -288,4 +178,15 @@ Obrigado pela preferência!
 - Comissão do mecânico (5%) calculada só quando a ordem é finalizada
 - Tratamento de erros com `raise` e `try/except` (dados inválidos e ações não permitidas)
 - Script de testes (`testes.py`) cobrindo pilares, padrões e regras de negócio
+
+## 8. Detalhamento de Aprendizado
+Dificuldades encontradas: Aplicar o padrão de projeto, pra mim foi difícil entender de forma objetiva em que situações devo aplicar cada padrão de projeto. Sintaxe do python, como não tenho costume de usar essa linguagem, a falta de conhecimento de algumas ferramentas do python atrapalha um pouco.
+Como resolvi: Tentei pensar em situações hipotéticas que poderiam ocorrer e não fariam sentido, como no caso de haver 2 semanas de treino, sendo que geralmente a semana se repete. Sobre a sintaxe da linguagem, a IA auxiliou com isso.
+Principal aprendizado: A utilização de uma ferramenta se torna fácil quando surge a necessidade de utilizá-la para corrigir um problema, e não o contrário.
+
+
+## 9. Declaração de Uso de IA
+Ferramenta e modelo: Claude Code, modelo Claude Opus 5.5.
+Partes em que foi usada: estruturação das classes, implementação do código (classes, padrões Factory e Singleton, menu), escrita do README.
+Aprendizado com o uso: É necessário uma supervisão sobre o projeto com a utilização da IA. É importante saber exatamente o que pretende fazer, para não criar complexidade desnecessária. Também, ao utilizar IA, a estrutura base e o corpo do projeto devem ser muito bem definidos pelo desenvolvedor.
 
