@@ -19,7 +19,6 @@ class Veiculo(ABC):
     @placa.setter
     def placa(self, valor):
         limpa = str(valor).replace("-", "").strip().upper()
-
         formato_ok = (
             len(limpa) == 7
             and limpa[0:3].isalpha()

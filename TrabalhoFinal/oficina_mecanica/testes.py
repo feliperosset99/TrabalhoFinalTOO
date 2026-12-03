@@ -1,10 +1,11 @@
 # testes.py: testes práticos do sistema. Mostra OK ou FALHOU para cada teste. Execute com: python testes.py
 
+from model.conserto import Conserto
 from model.enums import SituacaoOrdem, TipoVeiculo
 from model.excecoes import DadoInvalidoError, TransicaoInvalidaError
-from model.orcamentos import OrcamentoPromocional, OrcamentoUrgente
 from model.fabrica import FabricaDeVeiculos
 from model.oficina import Oficina
+from model.orcamentos import OrcamentoPromocional, OrcamentoUrgente
 from model.pessoa import Cliente, Funcionario, Mecanico, Pessoa
 from model.servico import Servico
 from model.veiculo import Caminhonete, Carro, Moto, Veiculo
@@ -152,7 +153,7 @@ print()
 print("--- Herança e polimorfismo ---")
 
 hilux = Caminhonete("HIL4X55", "Hilux", 2019, 4, 1000)
-mecanico = Mecanico("Carlos", "11122233344", 3000, "Motor")
+mecanico = Mecanico("Carlos", "11122233344", 3000, "Motor e injeção")
 if isinstance(hilux, Carro) and isinstance(hilux, Veiculo):
     print("OK  Caminhonete é um Carro e é um Veiculo")
 else:
@@ -244,7 +245,7 @@ print("--- Estados da ordem de serviço ---")
 
 oficina = Oficina("Teste")
 ordem = oficina.abrir_ordem(carro, mecanico)
-ordem.adicionar_servico("Troca de óleo", 120.0)
+ordem.adicionar_servico("Troca de óleo e filtro", 250.0)
 ordem.iniciar_reparo()
 ordem.aguardar_peca()
 ordem.retomar_reparo()
@@ -352,12 +353,12 @@ else:
 
 oficina3 = Oficina("Teste 3")
 ordem_a = oficina3.abrir_ordem(carro2, mecanico)
-ordem_a.adicionar_servico("Troca de óleo", 120.0)
+ordem_a.adicionar_servico("Troca de óleo e filtro", 250.0)
 ordem_a.iniciar_reparo()
 ordem_a.finalizar()
 ordem_b = oficina3.abrir_ordem(carro2, mecanico)
 ordem_b.adicionar_servico("Freios", 280.0)
-if oficina3.faturamento() == 120.0 and ordem_a.comissao_mecanico() == 6.0 and ordem_b.comissao_mecanico() == 0.0:
+if oficina3.faturamento() == 250.0 and ordem_a.comissao_mecanico() == 12.5 and ordem_b.comissao_mecanico() == 0.0:
     print("OK  Faturamento e comissão só consideram ordens finalizadas")
 else:
     print("FALHOU  Faturamento ou comissão incorretos")
@@ -365,21 +366,37 @@ else:
 
 
 print()
-print("--- Atendimento da oficina ---")
+print("--- Atendimento: mecânicos, recomendação e consertos ---")
 
 oficina_atendimento = Oficina("Teste 4")
-oficina_atendimento.cadastrar_mecanico(mecanico)
-if oficina_atendimento.sortear_mecanico() in oficina_atendimento.mecanicos:
-    print("OK  O mecânico sorteado é um dos mecânicos cadastrados")
+especialidades = ["Motor e injeção", "Suspensão e freios", "Elétrica e ar-condicionado", "Câmbio e embreagem"]
+todas_ok = True
+for especialidade in especialidades:
+    mecanico_esp = Mecanico("Teste", "11122233344", 1000, especialidade)
+    recomendado = oficina_atendimento.recomendar_conserto(mecanico_esp)
+    if recomendado.especialidade != especialidade:
+        todas_ok = False
+if todas_ok:
+    print("OK  Cada mecânico recomenda um conserto da sua especialidade")
 else:
-    print("FALHOU  O mecânico sorteado deveria estar cadastrado")
+    print("FALHOU  A recomendação deveria ser da especialidade do mecânico")
     falhas = falhas + 1
 
-descricao_sorteada, valor_sorteado = oficina_atendimento.sortear_conserto()
-if isinstance(descricao_sorteada, str) and valor_sorteado > 0:
-    print("OK  O conserto sorteado tem descrição e preço")
+lista_motor = oficina_atendimento.consertos_do_mecanico(mecanico)
+so_motor = len(lista_motor) > 0
+for conserto_motor in lista_motor:
+    if conserto_motor.especialidade != "Motor e injeção":
+        so_motor = False
+if so_motor:
+    print("OK  consertos_do_mecanico devolve só consertos da especialidade dele")
 else:
-    print("FALHOU  O conserto sorteado deveria ter descrição e preço")
+    print("FALHOU  A lista deveria ter só consertos de motor")
+    falhas = falhas + 1
+
+if len(oficina_atendimento.consertos) > 0 and str(Conserto("Teste", 250.0, "X")) == "Teste - R$ 250,00":
+    print("OK  O catálogo tem consertos e o preço aparece em reais")
+else:
+    print("FALHOU  Catálogo ou formato do preço incorreto")
     falhas = falhas + 1
 
 ordem_atendimento = oficina_atendimento.abrir_ordem(carro, mecanico)
@@ -400,6 +417,60 @@ if ordem_atendimento.situacao == SituacaoOrdem.CANCELADA:
     print("OK  Orçamento recusado cancela a ordem")
 else:
     print("FALHOU  A ordem deveria estar cancelada")
+    falhas = falhas + 1
+
+
+print()
+print("--- Avaliação do atendimento ---")
+
+ordem_avaliada = oficina_atendimento.abrir_ordem(carro, mecanico)
+ordem_avaliada.adicionar_servico("Troca de bateria", 600.0)
+if ordem_avaliada.avaliacao is None:
+    print("OK  A ordem começa sem avaliação")
+else:
+    print("FALHOU  A ordem deveria começar sem avaliação")
+    falhas = falhas + 1
+
+try:
+    ordem_avaliada.avaliar(5)
+    recusou = False
+except TransicaoInvalidaError:
+    recusou = True
+if recusou:
+    print("OK  Não é possível avaliar uma ordem que não foi finalizada")
+else:
+    print("FALHOU  Não deveria avaliar ordem não finalizada")
+    falhas = falhas + 1
+
+ordem_avaliada.iniciar_reparo()
+ordem_avaliada.finalizar()
+try:
+    ordem_avaliada.avaliar(0)
+    recusou = False
+except DadoInvalidoError:
+    recusou = True
+if recusou:
+    print("OK  Nota 0 é recusada")
+else:
+    print("FALHOU  Nota 0 não deveria ser aceita")
+    falhas = falhas + 1
+
+try:
+    ordem_avaliada.avaliar(6)
+    recusou = False
+except DadoInvalidoError:
+    recusou = True
+if recusou:
+    print("OK  Nota 6 é recusada")
+else:
+    print("FALHOU  Nota 6 não deveria ser aceita")
+    falhas = falhas + 1
+
+ordem_avaliada.avaliar(4)
+if ordem_avaliada.avaliacao == 4:
+    print("OK  Avaliação de 1 a 5 é guardada na ordem finalizada")
+else:
+    print("FALHOU  A avaliação deveria ser 4")
     falhas = falhas + 1
 
 

@@ -30,7 +30,6 @@ class Pessoa(ABC):
         for caractere in str(valor):
             if caractere.isdigit():
                 digitos = digitos + caractere
-
         if len(digitos) != 11:
             raise DadoInvalidoError("O CPF deve conter 11 dígitos.")
         self.__cpf = digitos

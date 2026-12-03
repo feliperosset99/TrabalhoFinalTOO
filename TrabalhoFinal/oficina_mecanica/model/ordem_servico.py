@@ -1,8 +1,8 @@
-# ordem_servico.py: ordem de serviço com seus serviços, estado atual e orçamento.
+# ordem_servico.py: ordem de serviço com seus serviços, estado atual, orçamento e avaliação.
 
 from model.enums import SituacaoOrdem
 from model.estados import EstadoAberta
-from model.excecoes import TransicaoInvalidaError
+from model.excecoes import DadoInvalidoError, TransicaoInvalidaError
 from model.orcamentos import OrcamentoPadrao
 from model.servico import Servico
 
@@ -19,6 +19,7 @@ class OrdemServico:
         self.__estado = EstadoAberta()
         self.__orcamento = OrcamentoPadrao()
         self.__historico = [SituacaoOrdem.ABERTA]
+        self.__avaliacao = None
 
     @property
     def numero(self):
@@ -43,6 +44,10 @@ class OrdemServico:
     @property
     def historico(self):
         return tuple(self.__historico)
+
+    @property
+    def avaliacao(self):
+        return self.__avaliacao
 
     @property
     def orcamento(self):
@@ -72,6 +77,13 @@ class OrdemServico:
                 f"Não é possível adicionar serviços: a ordem está {self.situacao.value}."
             )
         self.__servicos.append(Servico(descricao, valor))
+
+    def avaliar(self, nota):
+        if self.situacao != SituacaoOrdem.FINALIZADA:
+            raise TransicaoInvalidaError("Só é possível avaliar uma ordem finalizada.")
+        if nota < 1 or nota > 5:
+            raise DadoInvalidoError("A avaliação deve ser de 1 a 5 estrelas.")
+        self.__avaliacao = nota
 
     def iniciar_reparo(self):
         self.__estado.iniciar_reparo(self)

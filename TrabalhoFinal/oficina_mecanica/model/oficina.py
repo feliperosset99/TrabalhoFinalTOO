@@ -1,8 +1,9 @@
-# oficina.py: a oficina, com mecânicos, clientes, ordens, sorteios e buscas.
+# oficina.py: a oficina, com mecânicos, clientes, ordens, catálogo de consertos e buscas.
 
 import random
 from functools import singledispatchmethod
 
+from model.conserto import Conserto
 from model.enums import SituacaoOrdem
 from model.ordem_servico import OrdemServico
 from model.pessoa import Cliente
@@ -15,15 +16,16 @@ class Oficina:
         self.__mecanicos = []
         self.__ordens = []
         self.__consertos = [
-            ("Troca de óleo e filtro", 250.0),
-            ("Alinhamento e balanceamento", 160.0),
-            ("Troca de pastilhas de freio", 380.0),
-            ("Troca de bateria", 600.0),
-            ("Troca de velas e cabos", 350.0),
-            ("Higienização e gás do ar-condicionado", 380.0),
-            ("Troca da correia dentada", 950.0),
-            ("Troca dos amortecedores dianteiros", 1500.0),
-            ("Troca do kit de embreagem", 2200.0),
+            Conserto("Troca de óleo e filtro", 250.0, "Motor e injeção"),
+            Conserto("Troca de velas e cabos", 350.0, "Motor e injeção"),
+            Conserto("Troca da correia dentada", 950.0, "Motor e injeção"),
+            Conserto("Alinhamento e balanceamento", 160.0, "Suspensão e freios"),
+            Conserto("Troca de pastilhas de freio", 380.0, "Suspensão e freios"),
+            Conserto("Troca dos amortecedores dianteiros", 1500.0, "Suspensão e freios"),
+            Conserto("Troca de bateria", 600.0, "Elétrica e ar-condicionado"),
+            Conserto("Higienização e gás do ar-condicionado", 380.0, "Elétrica e ar-condicionado"),
+            Conserto("Troca do óleo do câmbio", 300.0, "Câmbio e embreagem"),
+            Conserto("Troca do kit de embreagem", 2200.0, "Câmbio e embreagem"),
         ]
 
     @property
@@ -38,6 +40,10 @@ class Oficina:
     def ordens(self):
         return tuple(self.__ordens)
 
+    @property
+    def consertos(self):
+        return tuple(self.__consertos)
+
     def cadastrar_cliente(self, cliente):
         if cliente not in self.__clientes:
             self.__clientes.append(cliente)
@@ -46,22 +52,26 @@ class Oficina:
         if mecanico not in self.__mecanicos:
             self.__mecanicos.append(mecanico)
 
-    def sortear_mecanico(self):
-        return random.choice(self.__mecanicos)
+    def consertos_do_mecanico(self, mecanico):
+        lista = []
+        for conserto in self.__consertos:
+            if conserto.especialidade == mecanico.especialidade:
+                lista.append(conserto)
+        return lista
 
-    def sortear_conserto(self):
-        return random.choice(self.__consertos)
+    def recomendar_conserto(self, mecanico):
+        return random.choice(self.consertos_do_mecanico(mecanico))
+
+    def abrir_ordem(self, veiculo, mecanico):
+        ordem = OrdemServico(veiculo, mecanico)
+        self.__ordens.append(ordem)
+        return ordem
 
     def buscar_ordem(self, numero):
         for ordem in self.__ordens:
             if ordem.numero == numero:
                 return ordem
         return None
-
-    def abrir_ordem(self, veiculo, mecanico):
-        ordem = OrdemServico(veiculo, mecanico)
-        self.__ordens.append(ordem)
-        return ordem
 
     @singledispatchmethod
     def buscar_veiculos(self, criterio):
