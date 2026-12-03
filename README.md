@@ -226,12 +226,12 @@ Obrigado! Você é o melhor cliente que essa mecânica já teve!
 
 Dificuldades encontradas: Aplicar o padrão de projeto, pra mim foi difícil entender de forma objetiva em que situações devo aplicar cada padrão de projeto. Sintaxe do python, como não tenho costume de usar essa linguagem, a falta de conhecimento de algumas ferramentas do python atrapalha um pouco.
 
-Como resolvi: Tentei pensar em situações hipotéticas que poderiam ocorrer e não fariam sentido, como no caso de haver 2 semanas de treino, sendo que geralmente a semana se repete. Sobre a sintaxe da linguagem, a IA auxiliou com isso.
+Como resolvi: Tentei pensar em situações hipotéticas que poderiam ocorrer e não fariam sentido, como no caso de haver placas que tem determinado números de caracteres e números. Sobre a sintaxe da linguagem, a IA auxiliou com isso.
 Principal aprendizado: A utilização de uma ferramenta se torna fácil quando surge a necessidade de utilizá-la para corrigir um problema, e não o contrário.
 
 ## 9. Declaração de Uso de IA
 
 Ferramenta e modelo: Claude Code, modelo Claude Opus 5.5.
-Partes em que foi usada: estruturação das classes, implementação do código (classes, padrões Factory e Singleton, menu), escrita do README e algumas funções do código.
+Partes em que foi usada: estruturação das classes, implementação do código (classes, padrões Factory), escrita do README e algumas funções do código.
 
 Aprendizado com o uso: É necessário uma supervisão sobre o projeto com a utilização da IA. É importante saber exatamente o que pretende fazer, para não criar complexidade desnecessária. Também, ao utilizar IA, a estrutura base e o corpo do projeto devem ser muito bem definidos pelo desenvolvedor.
